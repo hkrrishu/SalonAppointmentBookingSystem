@@ -1,53 +1,43 @@
 const User = require("../models/user");
 const bcrypt = require("bcrypt");
 const jwt = require("jsonwebtoken");
-const {
-  Op
-} = require("sequelize");
+const { Op } = require("sequelize");
 
 exports.signup = async (req, res) => {
   try {
-    const {
-      name,
-      email,
-      phone,
-      password
-    } = req.body;
+    const { name, email, phone, password } = req.body;
 
-    if (
-      ![name, email, phone, password].every(
-        value => typeof value === "string" && value.trim()
-      )
-    ) {
+    if (![name, email, phone, password].every((value) => typeof value === "string" && value.trim())) {
       return res.status(400).json({
         success: false,
-        message: "All fields are required"
+        message: "All fields are required",
       });
     }
 
     if (password.length < 8 || Buffer.byteLength(password) > 72) {
       return res.status(400).json({
         success: false,
-        message: "Password must be at least 8 characters and at most 72 bytes"
+        message: "Password must be at least 8 characters and at most 72 bytes",
       });
     }
 
     const existingUser = await User.findOne({
       where: {
-        [Op.or]: [{
-            email: email.trim().toLowerCase()
+        [Op.or]: [
+          {
+            email: email.trim().toLowerCase(),
           },
           {
-            phone: phone.trim()
-          }
-        ]
-      }
+            phone: phone.trim(),
+          },
+        ],
+      },
     });
 
     if (existingUser) {
       return res.status(409).json({
         success: false,
-        message: "Email or phone already registered"
+        message: "Email or phone already registered",
       });
     }
 
@@ -58,71 +48,67 @@ exports.signup = async (req, res) => {
       email: email.trim().toLowerCase(),
       phone: phone.trim(),
       password: hashedPassword,
-      role: "customer"
+      role: "customer",
     });
 
     return res.status(201).json({
       success: true,
       message: "Account created successfully",
-      userId: user.id
+      userId: user.id,
     });
-
   } catch (err) {
     console.log(err);
 
     const status =
-      err.name === "SequelizeUniqueConstraintError" ? 409 :
-      err.name === "SequelizeValidationError" ? 400 : 500;
+      err.name === "SequelizeUniqueConstraintError"
+        ? 409
+        : err.name === "SequelizeValidationError"
+          ? 400
+          : 500;
 
     return res.status(status).json({
       success: false,
-      message: "Unable to create account"
+      message: "Unable to create account",
     });
   }
 };
 
 exports.login = async (req, res) => {
   try {
-    const {
-      identifier,
-      password
-    } = req.body;
+    const { identifier, password } = req.body;
 
-    if (
-      typeof identifier !== "string" ||
-      typeof password !== "string" ||
-      !identifier.trim() ||
-      !password
-    ) {
+    if (typeof identifier !== "string" || typeof password !== "string" || !identifier.trim() || !password) {
       return res.status(400).json({
         success: false,
-        message: "Email or phone and password are required"
+        message: "Email or phone and password are required",
       });
     }
 
     const user = await User.findOne({
-      where: identifier.includes("@") ?
-        {
-          email: identifier.trim().toLowerCase()
-        } :
-        {
-          phone: identifier.trim()
-        }
+      where: identifier.includes("@")
+        ? {
+            email: identifier.trim().toLowerCase(),
+          }
+        : {
+            phone: identifier.trim(),
+          },
     });
 
     if (!user || !(await bcrypt.compare(password, user.password))) {
       return res.status(401).json({
         success: false,
-        message: "Invalid login credentials"
+        message: "Invalid login credentials",
       });
     }
 
-    const token = jwt.sign({
-        userId: user.id
+    const token = jwt.sign(
+      {
+        userId: user.id,
       },
-      process.env.JWT_SECRET, {
-        expiresIn: "1d"
-      }
+      process.env.JWT_SECRET,
+      {
+        expiresIn: "1d",
+      },
     );
 
     return res.status(200).json({
@@ -133,16 +119,15 @@ exports.login = async (req, res) => {
         id: user.id,
         name: user.name,
         email: user.email,
-        role: user.role
-      }
+        role: user.role,
+      },
     });
-
   } catch (err) {
     console.log(err);
 
     return res.status(500).json({
       success: false,
-      message: "Something went wrong"
+      message: "Something went wrong",
     });
   }
 };
@@ -150,31 +135,26 @@ exports.login = async (req, res) => {
 exports.getProfile = async (req, res) => {
   return res.status(200).json({
     success: true,
-    user: req.user
+    user: req.user,
   });
 };
 
 exports.updateProfile = async (req, res) => {
   try {
-    const {
-      name,
-      email,
-      phone,
-      preferences
-    } = req.body;
+    const { name, email, phone, preferences } = req.body;
 
     const updates = {};
 
     for (const [key, value] of Object.entries({
-        name,
-        email,
-        phone
-      })) {
+      name,
+      email,
+      phone,
+    })) {
       if (value !== undefined) {
         if (typeof value !== "string" || !value.trim()) {
           return res.status(400).json({
             success: false,
-            message: `Invalid ${key}`
+            message: `Invalid ${key}`,
           });
         }
 
@@ -190,7 +170,7 @@ exports.updateProfile = async (req, res) => {
       if (preferences !== null && typeof preferences !== "string") {
         return res.status(400).json({
           success: false,
-          message: "Invalid preferences"
+          message: "Invalid preferences",
         });
       }
 
@@ -201,26 +181,28 @@ exports.updateProfile = async (req, res) => {
 
     const user = await User.findByPk(req.user.id, {
       attributes: {
-        exclude: ["password"]
-      }
+        exclude: ["password"],
+      },
     });
 
     return res.status(200).json({
       success: true,
       message: "Profile updated successfully",
-      user: user
+      user: user,
     });
-
   } catch (err) {
     console.log(err);
 
     const status =
-      err.name === "SequelizeUniqueConstraintError" ? 409 :
-      err.name === "SequelizeValidationError" ? 400 : 500;
+      err.name === "SequelizeUniqueConstraintError"
+        ? 409
+        : err.name === "SequelizeValidationError"
+          ? 400
+          : 500;
 
     return res.status(status).json({
       success: false,
-      message: "Unable to update profile"
+      message: "Unable to update profile",
     });
   }
 };

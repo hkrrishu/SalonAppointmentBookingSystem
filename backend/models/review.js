@@ -1,6 +1,4 @@
-const {
-  DataTypes
-} = require("sequelize");
+const { DataTypes } = require("sequelize");
 const db = require("../utils/dbConnection");
 module.exports = db.define("review", {
   rating: {
@@ -8,15 +6,15 @@ module.exports = db.define("review", {
     allowNull: false,
     validate: {
       min: 1,
-      max: 5
-    }
+      max: 5,
+    },
   },
   comment: {
     type: DataTypes.TEXT,
-    allowNull: false
+    allowNull: false,
   },
   staffReply: {
     type: DataTypes.TEXT,
-    allowNull: true
-  }
+    allowNull: true,
+  },
 });

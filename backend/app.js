@@ -17,14 +17,16 @@ app.use("/payment", require("./routes/paymentRoute"));
 app.use("/reviews", require("./routes/reviewRoute"));
 app.use("/admin", require("./routes/adminRoute"));
 app.use("/invoices", require("./routes/invoiceRoute"));
-app.get("/health", (req, res) => res.json({
-  success: true,
-  message: "Salon API is running"
-}));
+app.get("/health", (req, res) =>
+  res.json({
+    success: true,
+    message: "Salon API is running",
+  }),
+);
 app.use((err, req, res, next) => {
   console.error(err);
   res.status(500).json({
-    message: "Internal server error"
+    message: "Internal server error",
   });
 });
 const PORT = process.env.PORT || 3000;
@@ -39,10 +41,13 @@ if (process.env.JWT_SECRET === "YOUR_RANDOM_SECRET" || process.env.JWT_SECRET.le
   }
   console.warn("SECURITY WARNING: Replace the placeholder/weak JWT_SECRET in backend/.env");
 }
-sequelize.sync().then(() => {
-  console.log("Database connected successfully");
-  app.listen(PORT, () => console.log("Server running on port " + PORT));
-}).catch(err => {
-  console.error("Database connection failed:", err);
-  process.exit(1);
-});
+sequelize
+  .sync()
+  .then(() => {
+    console.log("Database connected successfully");
+    app.listen(PORT, () => console.log("Server running on port " + PORT));
+  })
+  .catch((err) => {
+    console.error("Database connection failed:", err);
+    process.exit(1);
+  });

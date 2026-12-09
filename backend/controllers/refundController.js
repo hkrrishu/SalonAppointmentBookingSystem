@@ -1,18 +1,13 @@
-const {
-  Appointment,
-  Payment,
-  Refund
-} = require("../models");
+const { Appointment, Payment, Refund } = require("../models");
 const cashfree = require("../services/cashfreeService");
-const {
-  notifyAppointment
-} = require("../services/emailService");
+const { notifyAppointment } = require("../services/emailService");
 
 function handleError(res, error) {
   console.error("Refund request:", error.response?.data || error.message);
   return res.status(error.status || 502).json({
-    message: error.status ? error.message :
-      "Unable to verify refund with Cashfree. Check again before retrying.",
+    message: error.status
+      ? error.message
+      : "Unable to verify refund with Cashfree. Check again before retrying.",
   });
 }
 
@@ -37,7 +32,7 @@ async function applyGatewayStatus(appointment, record, result) {
   const previousStatus = record.status;
   if (previousStatus !== status) {
     await record.update({
-      status
+      status,
     });
   }
 
@@ -45,7 +40,7 @@ async function applyGatewayStatus(appointment, record, result) {
     // A completed service remains completed in history; other bookings release their slot.
     if (["confirmed", "rescheduled"].includes(appointment.status)) {
       await appointment.update({
-        status: "cancelled"
+        status: "cancelled",
       });
       notifyAppointment(appointment, "Your appointment was refunded", {
         refundStatus: "SUCCESS",
@@ -73,60 +68,53 @@ async function getRecord(appointmentId) {
 
   const payment = await Payment.findOne({
     where: {
-      appointmentId: appointment.id
-    }
+      appointmentId: appointment.id,
+    },
   });
   const refund = await Refund.findOne({
     where: {
-      appointmentId: appointment.id
-    }
+      appointmentId: appointment.id,
+    },
   });
   return {
     appointment,
     payment,
-    refund
+    refund,
   };
 }
 
 exports.request = async (req, res) => {
   try {
-    const {
-      appointment,
-      payment,
-      refund: existing
-    } = await getRecord(req.params.id);
+    const { appointment, payment, refund: existing } = await getRecord(req.params.id);
     if (!payment || payment.status !== "paid" || appointment.paymentStatus !== "paid") {
       return res.status(409).json({
-        message: "Only verified paid appointments can be refunded"
+        message: "Only verified paid appointments can be refunded",
       });
     }
 
     if (!["confirmed", "rescheduled", "completed", "cancelled"].includes(appointment.status)) {
       return res.status(409).json({
-        message: "This appointment is not eligible for a refund"
+        message: "This appointment is not eligible for a refund",
       });
     }
 
-    const reason = typeof req.body?.reason === "string" ?
-      req.body.reason.trim().slice(0, 300) :
-      "";
+    const reason = typeof req.body?.reason === "string" ? req.body.reason.trim().slice(0, 300) : "";
 
     // Saved before the provider request so retries use the same refund ID.
     const [record] = existing
-      ?
-      [existing] :
-      await Refund.findOrCreate({
-        where: {
-          appointmentId: appointment.id
-        },
-        defaults: {
-          refundId: "elora_refund_" + appointment.id,
-          orderId: payment.orderId,
-          amount: payment.amount,
-          reason,
-          status: "INITIATED",
-        },
-      });
+      ? [existing]
+      : await Refund.findOrCreate({
+          where: {
+            appointmentId: appointment.id,
+          },
+          defaults: {
+            refundId: "elora_refund_" + appointment.id,
+            orderId: payment.orderId,
+            amount: payment.amount,
+            reason,
+            status: "INITIATED",
+          },
+        });
 
     if (record.status === "SUCCESS") {
       return res.json({
@@ -160,13 +148,11 @@ exports.request = async (req, res) => {
 
 exports.status = async (req, res) => {
   try {
-    const {
-      appointment,
-      refund
-    } = await getRecord(req.params.id);
-    if (!refund) return res.status(404).json({
-      message: "No refund has been requested"
-    });
+    const { appointment, refund } = await getRecord(req.params.id);
+    if (!refund)
+      return res.status(404).json({
+        message: "No refund has been requested",
+      });
 
     if (refund.status === "SUCCESS") {
       return res.json({

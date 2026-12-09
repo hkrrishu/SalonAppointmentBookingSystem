@@ -8,40 +8,34 @@ const authenticate = async (req, res, next) => {
     if (!header) {
       return res.status(401).json({
         success: false,
-        message: "Please login first"
+        message: "Please login first",
       });
     }
 
-    const token = header.startsWith("Bearer ") ?
-      header.slice(7) :
-      header;
+    const token = header.startsWith("Bearer ") ? header.slice(7) : header;
 
-    const decoded = jwt.verify(
-      token,
-      process.env.JWT_SECRET
-    );
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
 
     const user = await User.findByPk(decoded.userId, {
       attributes: {
-        exclude: ["password"]
-      }
+        exclude: ["password"],
+      },
     });
 
     if (!user) {
       return res.status(401).json({
         success: false,
-        message: "User not found"
+        message: "User not found",
       });
     }
 
     req.user = user;
 
     next();
-
   } catch (err) {
     return res.status(401).json({
       success: false,
-      message: "Invalid or expired token"
+      message: "Invalid or expired token",
     });
   }
 };

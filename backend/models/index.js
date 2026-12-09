@@ -13,86 +13,86 @@ const Refund = require("./refund");
 
 Staff.belongsToMany(Service, {
   through: StaffService,
-  as: "services"
+  as: "services",
 });
 Service.belongsToMany(Staff, {
   through: StaffService,
-  as: "staff"
+  as: "staff",
 });
 Staff.hasMany(StaffAvailability, {
   as: "availability",
-  onDelete: "CASCADE"
+  onDelete: "CASCADE",
 });
 StaffAvailability.belongsTo(Staff);
 Service.hasMany(ServiceAvailability, {
   as: "availability",
-  onDelete: "CASCADE"
+  onDelete: "CASCADE",
 });
 ServiceAvailability.belongsTo(Service);
 User.hasMany(Appointment, {
-  foreignKey: "userId"
+  foreignKey: "userId",
 });
 Appointment.belongsTo(User, {
-  foreignKey: "userId"
+  foreignKey: "userId",
 });
 Staff.hasMany(Appointment, {
-  foreignKey: "staffId"
+  foreignKey: "staffId",
 });
 Appointment.belongsTo(Staff, {
-  foreignKey: "staffId"
+  foreignKey: "staffId",
 });
 Service.hasMany(Appointment, {
-  foreignKey: "serviceId"
+  foreignKey: "serviceId",
 });
 Appointment.belongsTo(Service, {
-  foreignKey: "serviceId"
+  foreignKey: "serviceId",
 });
 
 Appointment.hasOne(Payment, {
   foreignKey: "appointmentId",
-  onDelete: "RESTRICT"
+  onDelete: "RESTRICT",
 });
 Payment.belongsTo(Appointment, {
-  foreignKey: "appointmentId"
+  foreignKey: "appointmentId",
 });
 Appointment.hasOne(Invoice, {
   foreignKey: "appointmentId",
-  onDelete: "RESTRICT"
+  onDelete: "RESTRICT",
 });
 Invoice.belongsTo(Appointment, {
-  foreignKey: "appointmentId"
+  foreignKey: "appointmentId",
 });
 Appointment.hasOne(Refund, {
   foreignKey: "appointmentId",
-  onDelete: "RESTRICT"
+  onDelete: "RESTRICT",
 });
 Refund.belongsTo(Appointment, {
-  foreignKey: "appointmentId"
+  foreignKey: "appointmentId",
 });
 Appointment.hasOne(Review, {
   foreignKey: "appointmentId",
-  onDelete: "RESTRICT"
+  onDelete: "RESTRICT",
 });
 Review.belongsTo(Appointment, {
-  foreignKey: "appointmentId"
+  foreignKey: "appointmentId",
 });
 User.hasMany(Review, {
-  foreignKey: "userId"
+  foreignKey: "userId",
 });
 Review.belongsTo(User, {
-  foreignKey: "userId"
+  foreignKey: "userId",
 });
 Service.hasMany(Review, {
-  foreignKey: "serviceId"
+  foreignKey: "serviceId",
 });
 Review.belongsTo(Service, {
-  foreignKey: "serviceId"
+  foreignKey: "serviceId",
 });
 Staff.hasMany(Review, {
-  foreignKey: "staffId"
+  foreignKey: "staffId",
 });
 Review.belongsTo(Staff, {
-  foreignKey: "staffId"
+  foreignKey: "staffId",
 });
 
 module.exports = {
@@ -107,5 +107,5 @@ module.exports = {
   Payment,
   Review,
   Invoice,
-  Refund
+  Refund,
 };

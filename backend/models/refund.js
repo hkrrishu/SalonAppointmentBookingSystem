@@ -1,6 +1,4 @@
-const {
-  DataTypes
-} = require("sequelize");
+const { DataTypes } = require("sequelize");
 const database = require("../utils/dbConnection");
 
 const Refund = database.define("refund", {
