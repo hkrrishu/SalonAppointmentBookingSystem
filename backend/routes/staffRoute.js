@@ -1,0 +1,13 @@
+const router=require("express").Router();
+const ctrl=require("../controllers/staffController");
+const auth=require("../middleware/auth");
+const admin=require("../middleware/isAdmin");
+router.get("/",ctrl.list);
+router.get("/:id",ctrl.one);
+router.post("/",auth,admin,ctrl.create);
+router.put("/:id",auth,admin,ctrl.update);
+router.delete("/:id",auth,admin,ctrl.remove);
+router.put("/:id/services",auth,admin,ctrl.assign);
+router.get("/:id/availability",ctrl.getAvailability);
+router.put("/:id/availability",auth,admin,ctrl.setAvailability);
+module.exports=router;

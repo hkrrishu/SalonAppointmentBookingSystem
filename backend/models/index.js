@@ -1,5 +1,14 @@
 const User = require("./user");
-
-module.exports = {
-    User
-};
+const Service = require("./service");
+const Staff = require("./staff");
+const StaffService = require("./staffService");
+const SalonAvailability = require("./salonAvailability");
+const StaffAvailability = require("./staffAvailability");
+const ServiceAvailability = require("./serviceAvailability");
+Staff.belongsToMany(Service, { through: StaffService, as: "services" });
+Service.belongsToMany(Staff, { through: StaffService, as: "staff" });
+Staff.hasMany(StaffAvailability, { as: "availability", onDelete: "CASCADE" });
+StaffAvailability.belongsTo(Staff);
+Service.hasMany(ServiceAvailability, { as: "availability", onDelete: "CASCADE" });
+ServiceAvailability.belongsTo(Service);
+module.exports = { User, Service, Staff, StaffService, SalonAvailability, StaffAvailability, ServiceAvailability };
