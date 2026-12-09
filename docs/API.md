@@ -6,7 +6,7 @@ Base URL: `http://localhost:3000` (replace with deployed origin).
 
 **Authentication:** Header `Authorization: Bearer <JWT>` on protected routes.
 
-**Roles:** Public, Customer (any authenticated user), Admin; Staff (authenticated user with `staff` role).
+**Roles:** Public, Customer (registered customer only), Admin, Staff (authenticated user with `staff` role). Booking and payment creation reject admin/staff accounts.
 
 **Times:** Local IST in `HH:mm`; dates in `YYYY-MM-DD`; 0=Sunday, 1=Monday, ..., 6=Saturday.
 
@@ -94,7 +94,7 @@ PUT /staff/1/availability
 | GET | `/appointments/all` | Admin | All appointments with customer details |
 | PUT | `/appointments/:id/reschedule` | Owner / Admin | Move confirmed booking |
 | PUT | `/appointments/:id/cancel` | Owner / Admin | Cancel unpaid booking |
-| PUT | `/appointments/:id/complete` | Admin | Complete paid, finished booking and generate invoice |
+| PUT | `/appointments/:id/complete` | Admin | Complete paid, finished appointment (invoice already generated after payment) |
 
 ```json
 POST /appointments/book
@@ -112,7 +112,7 @@ Time-slot response example:
 
 Slots are filtered using salon working hours, staff availability, service availability, service duration, existing overlapping bookings and current time. A chosen professional must be assigned to the service.
 
-Cancel/reschedule policy: 2+ hours before appointment; paid cancellations are blocked pending manual refund handling. Completed appointments cannot be rescheduled. Pending-payment holds expire after 15 minutes for availability calculations.
+Cancel/reschedule policy: 2+ hours before appointment; customer cancellation of paid bookings is blocked and admins use a verified Cashfree refund. Completed appointments cannot be rescheduled. Pending-payment holds expire after 15 minutes for availability calculations.
 
 ## 5. Payments
 
@@ -136,9 +136,9 @@ Every 15 minutes, a cron task checks confirmed/rescheduled appointments whose st
 
 | Method | Endpoint | Access | Purpose |
 | --- | --- | --- | --- |
-| GET | `/invoices/:id` | Appointment owner / Admin | Download PDF invoice for paid, completed booking |
+| GET | `/invoices/:id` | Appointment owner / Admin | Download PDF invoice immediately after verified payment |
 
-The invoice is generated when an admin marks a paid, finished appointment as `completed`. This is also accessible through `PUT /admin/appointments/:id` with `{"status":"completed"}`.
+The invoice is generated idempotently as soon as Cashfree payment verification confirms the appointment. Customers can download it from the payment success page or My Bookings. Admins may mark the visit completed later without creating a duplicate invoice.
 
 ## 7. Reviews and feedback
 
@@ -168,6 +168,8 @@ A customer can leave **one review per appointment**. Staff reply access requires
 | PUT | `/admin/customers/:id` | Admin | Edit customer |
 | DELETE | `/admin/customers/:id` | Admin | Delete customer without linked bookings |
 | PUT | `/admin/appointments/:id` | Admin | Mark paid appointment completed or cancel unpaid |
+| POST | `/admin/appointments/:id/refund` | Admin | Request idempotent full Cashfree refund (`{"reason":"..."}`) |
+| GET | `/admin/appointments/:id/refund` | Admin | Refresh refund status directly from Cashfree |
 
 ```json
 PUT /admin/appointments/1
@@ -197,8 +199,9 @@ The API returns JSON for most endpoints. Common codes: `200` success, `201` crea
 - [ ] Cashfree sandbox successful payment confirms booking
 - [ ] Confirmation/reminder email sends with valid Brevo credentials
 - [ ] Reschedule respects cutoff and available slots
-- [ ] Cancel respects policy and paid refund restriction
-- [ ] Completed paid appointment generates invoice PDF
+- [ ] Customer cancellation respects cutoff and paid refund policy
+- [ ] Admin full refund status is verified with Cashfree and never duplicated
+- [ ] Successful payment immediately generates downloadable PDF invoice
 - [ ] Only completed appointment owner can submit review
 - [ ] Assigned staff can reply to its review
 - [ ] Admin can inspect appointments and customers
@@ -212,3 +215,12 @@ The API returns JSON for most endpoints. Common codes: `200` success, `201` crea
 | PUT | `/admin/staff/:id/activate-login` | Admin | Enable staff role for a registered user whose email matches that staff profile |
 
 **Reminder:** configure `BREVO_API_KEY` and `BREVO_SENDER_EMAIL` with a verified Brevo sender. Successful customer payment is confirmed only after gateway verification; email delivery itself is independently dependent on Brevo.
+
+
+## Booking, refund and invoice policy
+
+`POST /appointments/book` and `POST /payment/create-order` are customer-only endpoints. Admins can use `PUT /appointments/:id/reschedule` and the dashboard controls to reschedule an appointment on behalf of its customer, but cannot book.
+
+Refund requests require an admin JWT, a verified paid appointment and a saved Cashfree order. The backend saves one refund ID per appointment and queries Cashfree for the result; statuses such as `PENDING`, `FAILED` and `SUCCESS` are never treated as interchangeable. Successfully refunded confirmed/rescheduled appointments are cancelled and emailed; a completed visit stays completed in the historical record. The original invoice remains available as a record of the payment.
+
+Brevo transactional emails use responsive inline-styled HTML, preserving the ÉLORA editorial palette and typography. They also include plain-text content. The email link opens the authenticated bookings page rather than exposing an invoice without authentication.

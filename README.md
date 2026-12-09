@@ -66,12 +66,12 @@ To allow a staff member to answer assigned reviews, ask them to register with th
 7. Brevo sends a confirmation email (if configured).
 8. Cron checks for upcoming appointments every **15 minutes** and sends reminders within **24 hours** before start.
 9. A customer may reschedule/cancel under a **2-hour cutoff**, subject to payment/refund restrictions.
-10. The admin marks a paid, finished appointment `completed` and an invoice is created. Customers can download its PDF.
+10. A PDF invoice is generated as soon as Cashfree verifies a successful paid appointment. Customers can download it immediately from the payment confirmation page or My Bookings. Admins mark the salon visit `completed` later, after the service has ended.
 11. A customer can leave a rating/review after completing an appointment; the matching staff member can reply.
 
 All booking times use **Asia/Kolkata (IST)**. Sunday is `dayOfWeek: 0`, Monday `1`, through Saturday `6`. Appointment slots are spaced in 30-minute increments; duration comes from the chosen service.
 
-**Payment limitation:** paid cancellations/refunds require administrator support and are intentionally blocked from automatic cancellation. Paid orders that reach the server after a reservation expires or conflict with another booking are marked for reconciliation rather than silently claiming a confirmed appointment. A full refund workflow is not implemented.
+**Payment policy:** Only customers can book and pay. Admins can reschedule and issue full Cashfree refunds for verified paid bookings. Refunds have saved IDs and provider-verified statuses; a refund request is not considered successful until Cashfree reports `SUCCESS`. Paid orders reaching the server after their hold expires or conflict with another booking are flagged for manual reconciliation.
 
 ## API documentation
 
@@ -125,7 +125,7 @@ For authenticated manual testing:
 4. Visit `/booking.html`, select a non-Monday future date; confirm slots appear.
 5. For checkout, add **Cashfree sandbox** credentials to `.env`. Confirm using the provider's sandbox payment flow.
 6. For notifications, configure Brevo API key and a verified sender (`BREVO_SENDER_EMAIL` in `.env`).
-7. Mark a paid appointment completed **after** its appointment end time; check the invoice download and review.
+7. Immediately after a successful Cashfree sandbox payment, download the PDF invoice from the success page or My Bookings. After the visit ends, mark the appointment completed to enable the customer review.
 
 ## AWS deployment
 
@@ -158,5 +158,19 @@ This project uses its own implementation and has not been copied verbatim from t
 - If a checkout is interrupted, use **My Bookings → Check Payment** on the pending reservation to re-query Cashfree.
 - Admins can reschedule confirmed appointments from the dashboard and enable login for existing registered staff accounts.
 - Email sender configuration uses `BREVO_SENDER_EMAIL` (with `SENDER_EMAIL` supported for compatibility).
-- The current application does not process automatic Cashfree refunds. Paid cancellations require manual support.
+- An admin can request a full Cashfree refund using the Appointments dashboard, then check its provider-reported status. Partial refunds and automatic scheduled refund polling are not included.
 - Never publish credentials or paste them into issues, commits or chats. Rotate exposed keys immediately.
+
+
+## Customer and admin responsibilities
+
+- **Customers** use the public booking, checkout, invoice and self-service appointment pages.
+- **Admins** use `/admin.html` for service/staff management, customer management, appointment rescheduling and full Cashfree refunds. Admins cannot create customer bookings or checkout, even if they navigate directly to those API endpoints.
+- An invoice is created at verified payment, remains downloadable after appointment completion, and remains part of the payment record if a later refund is issued.
+- Emails for confirmation, rescheduling, cancellation and cron reminders use a responsive, branded ÉLORA HTML layout with plain-text content for accessibility.
+
+## Code quality
+
+The project's JavaScript, HTML and CSS files are formatted for review. To keep future edits consistently formatted, run `npm install` and `npm run format` inside `backend/`. Run `npm test` for the built-in email-template tests, and `npm run smoke` while the server is running for public API checks. Gateway transactions and real email delivery still require separate manual tests with sandbox accounts.
+
+**Security:** never commit local `.env` files or paste credentials into chat, issues or screenshots. Rotate keys that have been exposed.

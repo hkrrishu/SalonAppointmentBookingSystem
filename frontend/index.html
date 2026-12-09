@@ -1,10 +1,124 @@
 <!DOCTYPE html>
-<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#f8f5f0"><meta name="description" content="ÉLORA — beauty, made personal. Discover expert salon treatments and effortless online booking."><title>The Art of Feeling Beautiful | ÉLORA Beauty & Beyond</title><link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="/css/style.css"></head>
-<body data-page="home"><header class="header" id="navbar"><nav class="nav container" aria-label="Main navigation"><a class="logo" href="/index.html" aria-label="ÉLORA home">ÉLORA<small>BEAUTY & BEYOND</small></a><div class="nav-links" id="navLinks"><a href="/index.html">HOME</a><a href="/services.html">SERVICES</a><a href="/booking.html">BOOK NOW</a><a href="/myAppointments.html">MY BOOKINGS</a><a href="/profile.html">MY ACCOUNT</a></div><div class="nav-right"><a class="btn small" id="accountLink" href="/login.html">SIGN IN ↗</a><button id="menuToggle" class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button></div></nav></header><div class="spacer-top"></div><main>
-<section class="hero"><div class="hero-copy"><span class="eyebrow">WELCOME TO YOUR BEAUTY RITUAL</span><h1 class="display">Beauty is<br>an <em class="italic">art.</em><br>So are you.</h1><p class="lead">An intimate sanctuary for effortless beauty. Thoughtful treatments, expert hands, and the luxury of simply being yourself.</p><div style="margin-top:19px"><a href="/booking.html" class="btn">BOOK YOUR MOMENT <span>↗</span></a></div><a href="#discover" class="hero-note"><span class="circle">↓</span><span>DISCOVER THE<br>ÉLORA EXPERIENCE</span></a></div><div class="hero-media"><img class="parallax-image" src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1600&q=90" alt="Editorial beauty styling at ÉLORA salon" fetchpriority="high"><div class="hero-image-label">THE ART OF BEAUTY</div><div class="hero-index"><strong>01</strong><span>/ 03</span></div></div></section>
-<div class="brand-bar"><span>✳ &nbsp; BEAUTY WITH INTENTION</span><span>EXPERTLY CRAFTED EXPERIENCES</span><span>✳ &nbsp; YOUR TIME. YOUR RITUAL.</span></div>
-<section class="section" id="discover"><div class="container"><div class="section-title-row reveal"><div><span class="eyebrow">OUR SIGNATURE OFFERINGS</span><h2 class="heading">The rituals of <em>renewal.</em></h2></div><a href="/services.html" class="line-link">EXPLORE ALL SERVICES ↗</a></div><div id="featuredServices" class="service-grid"><div class="skeleton"></div><div class="skeleton"></div><div class="skeleton"></div></div></div></section>
-<section class="about-block"><div class="about-image"><img class="parallax-image" loading="lazy" src="https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=crop&w=1400&q=85" alt="Warm luxury beauty salon interior"></div><div class="about-text"><span class="eyebrow reveal">A LITTLE ABOUT US</span><h2 class="heading reveal">Where the world<br><em>slows down.</em></h2><p class="lead reveal">This is your space to pause, rediscover, and feel extraordinary. We believe the most beautiful thing you can be is completely, unapologetically you.</p><div class="feature-list reveal"><div><b>01.</b>Expert hands, thoughtful care</div><div><b>02.</b>Beauty on your schedule</div><div><b>03.</b>Treatments made personal</div><div><b>04.</b>A little time just for you</div></div><a class="btn outline reveal" href="/booking.html">RESERVE YOUR EXPERIENCE ↗</a></div></section>
-<section class="section"><div class="container"><div class="section-title-row reveal"><div><span class="eyebrow">KIND WORDS</span><h2 class="heading">The beauty of <em>being heard.</em></h2></div></div><div id="reviewStrip" class="service-grid"></div></div></section>
-<section class="quote-section"><span class="eyebrow">YOUR MOMENT AWAITS</span><h2 class="heading reveal">“Taking care of yourself is not an indulgence. It's an <em>essential.</em>”</h2><p class="reveal">THE ÉLORA PHILOSOPHY</p><a class="btn light reveal" href="/booking.html" style="margin-top:24px">LET'S BEGIN ↗</a></section>
-</main><footer class="footer"><div class="container"><div class="footer-main"><div><a class="logo" href="/index.html">ÉLORA<small>BEAUTY & BEYOND</small></a><p>More than an appointment. A moment to feel entirely yourself. Thoughtful care, expert hands and a little everyday luxury.</p></div><div><h4>Explore</h4><a href="/services.html">Our treatments</a><a href="/booking.html">Book an appointment</a><a href="/myAppointments.html">My bookings</a><a href="/profile.html">My profile</a></div><div><h4>Visit us</h4><p>Make time for yourself. Booking online is available whenever you are.</p><a href="/services.html">Explore the menu ↗</a></div></div><div class="footer-bottom"><span>© <span id="year"></span> ÉLORA BEAUTY & BEYOND</span><span>CRAFTED WITH CARE · MADE TO FEEL DIFFERENT</span></div></div></footer><div id="overlay" class="overlay"></div><div class="toast" id="toast" role="status"></div><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script><script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script><script src="/js/app.js" defer></script></body></html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#f8f5f0">
+  <meta name="description"
+    content="ÉLORA — beauty, made personal. Discover expert salon treatments and effortless online booking.">
+  <title>The Art of Feeling Beautiful | ÉLORA Beauty & Beyond</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+
+<body data-page="home">
+  <header class="header" id="navbar">
+    <nav class="nav container" aria-label="Main navigation"><a class="logo" href="/index.html"
+        aria-label="ÉLORA home">ÉLORA<small>BEAUTY & BEYOND</small></a>
+      <div class="nav-links" id="navLinks"><a href="/index.html">HOME</a><a
+          href="/services.html">SERVICES</a><a href="/booking.html">BOOK NOW</a><a
+          href="/myAppointments.html">MY BOOKINGS</a><a href="/profile.html">MY ACCOUNT</a></div>
+      <div class="nav-right"><a class="btn small" id="accountLink" href="/login.html">SIGN IN ↗</a><button
+          id="menuToggle" class="menu-toggle" aria-label="Toggle navigation" aria-expanded="false">☰</button>
+      </div>
+    </nav>
+  </header>
+  <div class="spacer-top"></div>
+  <main>
+    <section class="hero">
+      <div class="hero-copy"><span class="eyebrow">WELCOME TO YOUR BEAUTY RITUAL</span>
+        <h1 class="display">Beauty is<br>an <em class="italic">art.</em><br>So are you.</h1>
+        <p class="lead">An intimate sanctuary for effortless beauty. Thoughtful treatments, expert hands, and
+          the luxury of simply being yourself.</p>
+        <div style="margin-top:19px"><a href="/booking.html" class="btn">BOOK YOUR MOMENT <span>↗</span></a>
+        </div><a href="#discover" class="hero-note"><span class="circle">↓</span><span>DISCOVER THE<br>ÉLORA
+            EXPERIENCE</span></a>
+      </div>
+      <div class="hero-media"><img class="parallax-image"
+          src="https://images.unsplash.com/photo-1522335789203-aabd1fc54bc9?auto=format&fit=crop&w=1600&q=90"
+          alt="Editorial beauty styling at ÉLORA salon" fetchpriority="high">
+        <div class="hero-image-label">THE ART OF BEAUTY</div>
+        <div class="hero-index"><strong>01</strong><span>/ 03</span></div>
+      </div>
+    </section>
+    <div class="brand-bar"><span>✳ &nbsp; BEAUTY WITH INTENTION</span><span>EXPERTLY CRAFTED
+        EXPERIENCES</span><span>✳ &nbsp; YOUR TIME. YOUR RITUAL.</span></div>
+    <section class="section" id="discover">
+      <div class="container">
+        <div class="section-title-row reveal">
+          <div><span class="eyebrow">OUR SIGNATURE OFFERINGS</span>
+            <h2 class="heading">The rituals of <em>renewal.</em></h2>
+          </div><a href="/services.html" class="line-link">EXPLORE ALL SERVICES ↗</a>
+        </div>
+        <div id="featuredServices" class="service-grid">
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+          <div class="skeleton"></div>
+        </div>
+      </div>
+    </section>
+    <section class="about-block">
+      <div class="about-image"><img class="parallax-image" loading="lazy"
+          src="https://images.unsplash.com/photo-1600948836101-f9ffda59d250?auto=format&fit=crop&w=1400&q=85"
+          alt="Warm luxury beauty salon interior"></div>
+      <div class="about-text"><span class="eyebrow reveal">A LITTLE ABOUT US</span>
+        <h2 class="heading reveal">Where the world<br><em>slows down.</em></h2>
+        <p class="lead reveal">This is your space to pause, rediscover, and feel extraordinary. We believe the
+          most beautiful thing you can be is completely, unapologetically you.</p>
+        <div class="feature-list reveal">
+          <div><b>01.</b>Expert hands, thoughtful care</div>
+          <div><b>02.</b>Beauty on your schedule</div>
+          <div><b>03.</b>Treatments made personal</div>
+          <div><b>04.</b>A little time just for you</div>
+        </div><a class="btn outline reveal" href="/booking.html">RESERVE YOUR EXPERIENCE ↗</a>
+      </div>
+    </section>
+    <section class="section">
+      <div class="container">
+        <div class="section-title-row reveal">
+          <div><span class="eyebrow">KIND WORDS</span>
+            <h2 class="heading">The beauty of <em>being heard.</em></h2>
+          </div>
+        </div>
+        <div id="reviewStrip" class="service-grid"></div>
+      </div>
+    </section>
+    <section class="quote-section"><span class="eyebrow">YOUR MOMENT AWAITS</span>
+      <h2 class="heading reveal">“Taking care of yourself is not an indulgence. It's an <em>essential.</em>”
+      </h2>
+      <p class="reveal">THE ÉLORA PHILOSOPHY</p><a class="btn light reveal" href="/booking.html"
+        style="margin-top:24px">LET'S BEGIN ↗</a>
+    </section>
+  </main>
+  <footer class="footer">
+    <div class="container">
+      <div class="footer-main">
+        <div><a class="logo" href="/index.html">ÉLORA<small>BEAUTY & BEYOND</small></a>
+          <p>More than an appointment. A moment to feel entirely yourself. Thoughtful care, expert hands and a
+            little everyday luxury.</p>
+        </div>
+        <div>
+          <h4>Explore</h4><a href="/services.html">Our treatments</a><a href="/booking.html">Book an
+            appointment</a><a href="/myAppointments.html">My bookings</a><a href="/profile.html">My
+            profile</a>
+        </div>
+        <div>
+          <h4>Visit us</h4>
+          <p>Make time for yourself. Booking online is available whenever you are.</p><a
+            href="/services.html">Explore the menu ↗</a>
+        </div>
+      </div>
+      <div class="footer-bottom"><span>© <span id="year"></span> ÉLORA BEAUTY & BEYOND</span><span>CRAFTED
+          WITH CARE · MADE TO FEEL DIFFERENT</span></div>
+    </div>
+  </footer>
+  <div id="overlay" class="overlay"></div>
+  <div class="toast" id="toast" role="status"></div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js" defer></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/ScrollTrigger.min.js" defer></script>
+  <script src="/js/app.js" defer></script>
+</body>
+
+</html>
