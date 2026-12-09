@@ -1,0 +1,153 @@
+# ÉLORA — Salon Appointment Booking System
+
+A backend-focused Node.js salon scheduling project with a premium HTML/CSS/JavaScript frontend. Built for **Test Question 1**: customers, salon services, staff, working hours, available appointment slots, online payment, appointment management, automated reminders, reviews and an administration dashboard.
+
+![Node.js](https://img.shields.io/badge/Node.js-Express-3c6b4b) ![Database](https://img.shields.io/badge/Database-MySQL%20%2B%20Sequelize-426d98) ![Authentication](https://img.shields.io/badge/Auth-JWT-a9704e)
+
+## Technologies
+
+**Backend:** Node.js, Express, Sequelize, MySQL, JWT, bcrypt, Cashfree PG, Brevo transactional email, cron, PDFKit.
+
+**Frontend:** HTML, CSS, JavaScript and GSAP animations. All frontend files are served by Express.
+
+## Local setup
+
+Requirements: Node.js **20.19+** (or newer), MySQL 8+, npm.
+
+1. Clone the repository and enter `backend`.
+2. Run `npm install`.
+3. Run `CREATE DATABASE IF NOT EXISTS salon_booking;` in MySQL.
+4. Copy `.env.example` to `.env`, add MySQL credentials and a long random `JWT_SECRET`.
+5. Run `npm run seed` once to load **six sample services**, **three staff profiles** and their weekly working hours.
+6. Run `npm start` or `npm run dev` (requires nodemon).
+7. Open **http://localhost:3000**.
+
+```bash
+cd backend
+npm install
+# Create the salon_booking database in MySQL and configure backend/.env first
+npm run seed
+npm start
+```
+
+Seed is designed to be rerunnable without duplicating sample services or staff. Existing availability is preserved. Monday is closed in the sample schedule. Seed staff email addresses are fictional and must be replaced for real staff login/replies.
+
+### Environment variables
+
+| Variable | Purpose |
+| --- | --- |
+| `PORT` | Express port, defaults to 3000 |
+| `DB_NAME`, `DB_USER`, `DB_PASSWORD`, `DB_HOST` | MySQL connection |
+| `JWT_SECRET` | Strong secret for JWT signing; never commit |
+| `CASHFREE_CLIENT_ID`, `CASHFREE_CLIENT_SECRET` | Cashfree payment gateway |
+| `CASHFREE_ENV` | `SANDBOX` or `PRODUCTION` |
+| `BREVO_API_KEY` | Brevo transactional email API |
+| `SENDER_EMAIL` | Verified sender address in Brevo |
+| `APP_URL` | Exact public origin, e.g. `https://salon.example.com` |
+
+**Secure test admin account:** register as a customer through `/signup.html`, then promote **only that trusted account** using the following SQL in your local database:
+
+```sql
+UPDATE users SET role = 'admin' WHERE email = 'your-admin-email@example.com';
+```
+
+Then log in again. Customer signup **never** accepts a role supplied by the browser.
+
+To allow a staff member to answer assigned reviews, create a normal user account with the **same email as the staff profile**, then change that user's role to `staff` using an admin-controlled SQL migration. Do not expose role changes in public signup.
+
+## Booking flow
+
+1. Register/log in.
+2. Choose a service, assigned professional, date and a free slot.
+3. Backend checks three intersecting schedules: salon hours, professional hours and service availability; also checks existing appointments.
+4. A **15-minute pending-payment reservation** is created, with a staff database row lock to serialize booking requests.
+5. Cashfree creates the payment order for the **actual saved service amount**.
+6. Server fetches and checks the Cashfree order status, amount, currency and ID before confirming the booking.
+7. Brevo sends a confirmation email (if configured).
+8. Cron checks for upcoming appointments every **15 minutes** and sends reminders within **24 hours** before start.
+9. A customer may reschedule/cancel under a **2-hour cutoff**, subject to payment/refund restrictions.
+10. The admin marks a paid, finished appointment `completed` and an invoice is created. Customers can download its PDF.
+11. A customer can leave a rating/review after completing an appointment; the matching staff member can reply.
+
+All booking times use **Asia/Kolkata (IST)**. Sunday is `dayOfWeek: 0`, Monday `1`, through Saturday `6`. Appointment slots are spaced in 30-minute increments; duration comes from the chosen service.
+
+**Payment limitation:** paid cancellations/refunds require administrator support and are intentionally blocked from automatic cancellation. Paid orders that reach the server after a reservation expires or conflict with another booking are marked for reconciliation rather than silently claiming a confirmed appointment. A full refund workflow is not implemented.
+
+## API documentation
+
+Complete method, authentication and body information is in [docs/API.md](docs/API.md).
+
+### Main API groups
+
+| Group | Prefix |
+| --- | --- |
+| Authentication and profile | `/user` |
+| Services and salon opening hours | `/services` |
+| Staff and working schedules | `/staff` |
+| Available slots and appointments | `/appointments` |
+| Cashfree payments | `/payment` |
+| Reviews and replies | `/reviews` |
+| Admin customer/appointment management | `/admin` |
+| Invoice PDF download | `/invoices` |
+
+Use `Authorization: Bearer <JWT>` for authenticated routes.
+
+## Frontend pages
+
+| URL | Function |
+| --- | --- |
+| `/` or `/index.html` | Cinematic landing page |
+| `/services.html` | Service catalogue |
+| `/signup.html`, `/login.html` | Customer registration and login |
+| `/booking.html` | Booking and Cashfree checkout |
+| `/payment-success.html` | Server-side payment status verification after checkout |
+| `/myAppointments.html` | My appointments, cancellation, rescheduling, reviews, invoice downloads |
+| `/profile.html` | Profile and preferences |
+| `/admin.html` | Services, staff, availability, customers, appointments and review responses |
+
+Features rely on live APIs; after seeding they display realistic data. GSAP is loaded from a CDN, and images are hosted remotely. These assets require an internet connection.
+
+## Quick testing
+
+After starting the server, open a **second terminal** in `backend`:
+
+```bash
+npm run smoke
+```
+
+The smoke test checks public endpoint responses. It does **not** process real/sandbox payments, send mail, simulate concurrency, validate CSS in a browser or deploy to AWS.
+
+For authenticated manual testing:
+
+1. Register through the website, then sign in.
+2. Promote your own test user to admin (SQL command above), log in again.
+3. Visit `/admin.html`, confirm services, staff, weekly hours and assignments.
+4. Visit `/booking.html`, select a non-Monday future date; confirm slots appear.
+5. For checkout, add **Cashfree sandbox** credentials to `.env`. Confirm using the provider's sandbox payment flow.
+6. For notifications, configure Brevo API key and a verified sender.
+7. Mark a paid appointment completed **after** its appointment end time; check the invoice download and review.
+
+## AWS deployment
+
+See [docs/AWS_DEPLOYMENT.md](docs/AWS_DEPLOYMENT.md) for EC2, MySQL, Nginx, HTTPS and production environment setup.
+
+**Deployment status:** Configuration instructions are included; this repository is **not automatically deployed** to AWS. Deployment needs your AWS credentials, public domain, HTTPS and real configuration. Do not represent a local server as a live AWS deployment.
+
+## Security and implementation notes
+
+- Passwords hashed with bcrypt; JWT verifies authenticated user.
+- Admin routes use admin-only middleware.
+- Customers can only read or change their own bookings; prices are read from the database.
+- Payments must be verified by the server; the redirect page alone never marks an appointment paid.
+- Input validation, unique emails and conflict checks help prevent invalid records.
+- `sequelize.sync()` is for a coursework demo; production deployments should use versioned database migrations.
+- `localStorage` stores the frontend JWT in this demo; for a production app, consider secure HttpOnly cookies, rate limiting, CSRF controls, restricted CORS and audited payment webhooks.
+- The current application uses email for required notifications; SMS is not separately configured.
+
+## References
+
+- UX inspiration: [Fresha](https://www.fresha.com/)
+- API documentation inspiration: [nodejs-ecommerce-api](https://github.com/dinushchathurya/nodejs-ecommerce-api)
+- Functional reference: [Salon-Appointment-Booking-System](https://github.com/khushbookachhi09/Salon-Appointment-Booking-System)
+
+This project uses its own implementation and has not been copied verbatim from those references.

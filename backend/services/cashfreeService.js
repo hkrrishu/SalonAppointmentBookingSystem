@@ -1,12 +1,23 @@
-const {Cashfree}=require("cashfree-pg");
+const { Cashfree, CFEnvironment } = require("cashfree-pg");
 let client;
-function getClient(){
-  if(!process.env.CASHFREE_CLIENT_ID||!process.env.CASHFREE_CLIENT_SECRET){
-    const err=new Error("Cashfree credentials are not configured");err.status=503;throw err;
+function getClient() {
+  if (!process.env.CASHFREE_CLIENT_ID || !process.env.CASHFREE_CLIENT_SECRET) {
+    const error = new Error("Cashfree credentials are not configured");
+    error.status = 503;
+    throw error;
   }
-  if(!client)client=new Cashfree(process.env.CASHFREE_ENV==="PRODUCTION"?Cashfree.PRODUCTION:Cashfree.SANDBOX,process.env.CASHFREE_CLIENT_ID,process.env.CASHFREE_CLIENT_SECRET);
+  if (!client) {
+    const environment = process.env.CASHFREE_ENV === "PRODUCTION" ? CFEnvironment.PRODUCTION : CFEnvironment.SANDBOX;
+    client = new Cashfree(environment, process.env.CASHFREE_CLIENT_ID, process.env.CASHFREE_CLIENT_SECRET);
+  }
   return client;
 }
-async function createOrder(request){getClient();return (await Cashfree.PGCreateOrder(request)).data;}
-async function fetchOrder(orderId){getClient();return (await Cashfree.PGFetchOrder(orderId)).data;}
-module.exports={createOrder,fetchOrder};
+async function createOrder(request) {
+  const response = await getClient().PGCreateOrder(request);
+  return response.data;
+}
+async function fetchOrder(orderId) {
+  const response = await getClient().PGFetchOrder(orderId);
+  return response.data;
+}
+module.exports = { createOrder, fetchOrder };
