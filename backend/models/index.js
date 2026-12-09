@@ -6,6 +6,10 @@ const SalonAvailability=require("./salonAvailability");
 const StaffAvailability=require("./staffAvailability");
 const ServiceAvailability=require("./serviceAvailability");
 const Appointment=require("./appointment");
+const Payment=require("./payment");
+const Review=require("./review");
+const Invoice=require("./invoice");
+
 Staff.belongsToMany(Service,{through:StaffService,as:"services"});
 Service.belongsToMany(Staff,{through:StaffService,as:"staff"});
 Staff.hasMany(StaffAvailability,{as:"availability",onDelete:"CASCADE"});
@@ -18,4 +22,18 @@ Staff.hasMany(Appointment,{foreignKey:"staffId"});
 Appointment.belongsTo(Staff,{foreignKey:"staffId"});
 Service.hasMany(Appointment,{foreignKey:"serviceId"});
 Appointment.belongsTo(Service,{foreignKey:"serviceId"});
-module.exports={User,Service,Staff,StaffService,SalonAvailability,StaffAvailability,ServiceAvailability,Appointment};
+
+Appointment.hasOne(Payment,{foreignKey:"appointmentId",onDelete:"RESTRICT"});
+Payment.belongsTo(Appointment,{foreignKey:"appointmentId"});
+Appointment.hasOne(Invoice,{foreignKey:"appointmentId",onDelete:"RESTRICT"});
+Invoice.belongsTo(Appointment,{foreignKey:"appointmentId"});
+Appointment.hasOne(Review,{foreignKey:"appointmentId",onDelete:"RESTRICT"});
+Review.belongsTo(Appointment,{foreignKey:"appointmentId"});
+User.hasMany(Review,{foreignKey:"userId"});
+Review.belongsTo(User,{foreignKey:"userId"});
+Service.hasMany(Review,{foreignKey:"serviceId"});
+Review.belongsTo(Service,{foreignKey:"serviceId"});
+Staff.hasMany(Review,{foreignKey:"staffId"});
+Review.belongsTo(Staff,{foreignKey:"staffId"});
+
+module.exports={User,Service,Staff,StaffService,SalonAvailability,StaffAvailability,ServiceAvailability,Appointment,Payment,Review,Invoice};
