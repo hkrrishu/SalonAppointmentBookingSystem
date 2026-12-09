@@ -1,7 +1,21 @@
 document.addEventListener("DOMContentLoaded",()=>{
 const {q,qa,api,toast,escapeHTML:e,money,modal,closeModal,currentUser,requireLogin,replyReview}=window.E;
 if(!requireLogin())return;
-if(currentUser()?.role!=="admin"){location.href="/profile.html";return;}
+async function checkAdmin(){
+  try{
+    const {user}=await api("/user/profile");
+    if(user?.role!=="admin"){
+      toast("This account does not have admin access. Sign in with an admin account.","error");
+      setTimeout(()=>{location.href="/profile.html"},2200);
+      return false;
+    }
+    localStorage.setItem("elora_user",JSON.stringify({id:user.id,name:user.name,email:user.email,role:user.role}));
+    return true;
+  }catch(err){
+    toast(err.message,"error");
+    return false;
+  }
+}
 let tab="overview",services=[],staff=[],appointments=[],customers=[],reviews=[],hours=[];
 const el=q("#adminContent");
 const safe=v=>e(v);
@@ -165,5 +179,5 @@ async function action(action,id){
 function bindActions(){qa("[data-action]",el).forEach(button=>button.onclick=()=>action(button.dataset.action,button.dataset.id))}
 qa(".dashboard-nav button").forEach(button=>button.onclick=()=>{tab=button.dataset.tab;render();window.scrollTo({top:0,behavior:"smooth"})});
 q("#adminRefresh")?.addEventListener("click",load);
-load();
+checkAdmin().then(ok=>{if(ok)load();});
 });

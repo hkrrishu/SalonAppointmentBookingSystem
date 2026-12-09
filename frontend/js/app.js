@@ -38,7 +38,22 @@ function initNav(){
   toggle?.addEventListener("click",()=>{const open=links.classList.toggle("open");document.body.classList.toggle("menu-open",open);toggle.setAttribute("aria-expanded",String(open));toggle.textContent=open?"×":"☰"});
   qa(".nav-links a").forEach(a=>a.addEventListener("click",()=>{links?.classList.remove("open");document.body.classList.remove("menu-open")}));
   const account=q("#accountLink"),u=currentUser();
-  if(account&&u){account.textContent=u.name.split(" ")[0].toUpperCase()+" ↗";account.href=u.role==="admin"?"/admin.html":"/profile.html";}
+  if(account&&u){account.textContent=u.role==="admin"?"ADMIN PANEL ↗":u.name.split(" ")[0].toUpperCase()+" ↗";account.href=u.role==="admin"?"/admin.html":"/profile.html";}
+  if(token()){
+    api("/user/profile").then(({user})=>{
+      if(!user)return;
+      const previous=currentUser();
+      localStorage.setItem("elora_user",JSON.stringify({id:user.id,name:user.name,email:user.email,role:user.role}));
+      if(account){account.textContent=user.role==="admin"?"ADMIN PANEL ↗":user.name.split(" ")[0].toUpperCase()+" ↗";account.href=user.role==="admin"?"/admin.html":"/profile.html";}
+      let adminLink=q("#adminNavLink");
+      if(user.role==="admin"){
+        if(!adminLink&&links){
+          adminLink=document.createElement("a");adminLink.id="adminNavLink";adminLink.href="/admin.html";adminLink.textContent="DASHBOARD";links.appendChild(adminLink);
+        }
+      }else{adminLink?.remove();}
+      if(document.body.dataset.page==="admin"&&previous?.role!=="admin"&&user.role==="admin")window.dispatchEvent(new Event("elora-role-ready"));
+    }).catch(err=>{if(err.message==="Invalid or expired token"||err.message==="Please login first"){localStorage.removeItem("elora_user");}});
+  }
   const active=location.pathname.split("/").pop()||"index.html";
   qa(".nav-links a").forEach(a=>a.classList.toggle("active",a.getAttribute("href")?.endsWith(active)));
   q("#year")&&(q("#year").textContent=new Date().getFullYear());
