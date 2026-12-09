@@ -49,7 +49,7 @@ function motion(){
   if(!reduce&&window.gsap){
     document.documentElement.classList.add("gsap-ready");
     if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);
-    gsap.from(".hero .eyebrow,.hero .display,.hero .lead,.hero .hero-note",{y:34,opacity:0,duration:.9,stagger:.14,ease:"power3.out",delay:.15});
+    if(!window.__eloraHeroAnimated){window.__eloraHeroAnimated=true;gsap.from(".hero .eyebrow,.hero .display,.hero .lead,.hero .hero-note",{y:24,duration:.75,stagger:.11,ease:"power3.out",delay:.1});}
     gsap.from(".hero-media img",{scale:1.12,opacity:.8,duration:1.8,ease:"power3.out"});
     if(window.ScrollTrigger){qa(".reveal").forEach(el=>gsap.fromTo(el,{opacity:0,y:35},{opacity:1,y:0,duration:.75,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 93%",once:true}}));
       qa(".parallax-image").forEach(img=>gsap.to(img,{yPercent:-7,ease:"none",scrollTrigger:{trigger:img.parentElement,start:"top bottom",end:"bottom top",scrub:true}}));}
