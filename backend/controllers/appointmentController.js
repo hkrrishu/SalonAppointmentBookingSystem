@@ -1,6 +1,7 @@
 const { Op } = require("sequelize");
 const { Appointment,Service,Staff,User } = require("../models");
 const db=require("../utils/dbConnection");
+const {notifyAppointment}=require("../services/emailService");
 const slots=require("../services/slotService");
 const include=[{model:Service,attributes:["id","name","description","duration","price"]},{model:Staff,attributes:["id","name","specializations"]}];
 const error=(res,e)=>{console.error(e);res.status(e.status||500).json({message:e.status?e.message:"Unable to process appointment"});};
@@ -62,6 +63,7 @@ exports.reschedule=async(req,res)=>{try{
     await appointment.update({date,startTime,endTime,status:"rescheduled",reminderSent:false},{transaction});
     return appointment;
   });
+  notifyAppointment(updated,"Your appointment was rescheduled").catch(err=>console.error(err));
   res.json({message:"Appointment rescheduled",appointment:updated});
 }catch(e){error(res,e);}};
 exports.cancel=async(req,res)=>{try{
@@ -72,6 +74,7 @@ exports.cancel=async(req,res)=>{try{
   if(item.status!=="pending_payment"&&!slots.canChange(item))return res.status(400).json({message:"Cancellation must be at least 2 hours before appointment"});
   if(item.paymentStatus==="paid")return res.status(409).json({message:"Paid appointment refund requires administrator handling"});
   await item.update({status:"cancelled"});
+  notifyAppointment(item,"Your appointment was cancelled").catch(err=>console.error(err));
   res.json({message:"Appointment cancelled",appointment:item});
 }catch(e){error(res,e);}};
 exports.complete=async(req,res)=>{try{

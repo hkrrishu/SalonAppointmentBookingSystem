@@ -202,3 +202,13 @@ The API returns JSON for most endpoints. Common codes: `200` success, `201` crea
 - [ ] Only completed appointment owner can submit review
 - [ ] Assigned staff can reply to its review
 - [ ] Admin can inspect appointments and customers
+
+
+## Additional endpoints and UI support
+
+| Method | Endpoint | Access | Purpose |
+| --- | --- | --- | --- |
+| GET | `/payment/appointment/:id` | Owner / Admin | Find the existing Cashfree order to recover a payment-status check |
+| PUT | `/admin/staff/:id/activate-login` | Admin | Enable staff role for a registered user whose email matches that staff profile |
+
+**Reminder:** configure `BREVO_API_KEY` and `BREVO_SENDER_EMAIL` with a verified Brevo sender. Successful customer payment is confirmed only after gateway verification; email delivery itself is independently dependent on Brevo.

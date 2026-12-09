@@ -7,7 +7,7 @@ let running=false;
 async function sendReminders(){
   if(running)return;running=true;
   try{
-    if(!process.env.BREVO_API_KEY||!process.env.SENDER_EMAIL)return;
+    if(!process.env.BREVO_API_KEY||!(process.env.BREVO_SENDER_EMAIL||process.env.SENDER_EMAIL))return;
     const rows=await Appointment.findAll({where:{status:{[Op.in]:["confirmed","rescheduled"]},reminderSent:false}});
     const now=Date.now();
     for(const a of rows){

@@ -36,3 +36,13 @@ exports.updateAppointment=async(req,res)=>{try{
   }
   res.status(400).json({message:"Use reschedule endpoint for date/time changes; allowed statuses: completed, cancelled"});
 }catch(e){fail(res,e);}};
+
+exports.activateStaff = async(req,res)=>{try{
+  const member=await Staff.findByPk(req.params.id);
+  if(!member)return res.status(404).json({message:"Professional not found"});
+  const account=await User.findOne({where:{email:member.email.toLowerCase()}});
+  if(!account)return res.status(404).json({message:"Ask this professional to register with their staff profile email first"});
+  if(account.role==="admin")return res.status(409).json({message:"Admin accounts cannot be converted into staff accounts"});
+  if(account.role!=="staff")await account.update({role:"staff"});
+  return res.json({message:"Staff login enabled",userId:account.id});
+}catch(e){fail(res,e);}};

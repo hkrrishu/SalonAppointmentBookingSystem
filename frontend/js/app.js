@@ -44,18 +44,33 @@ function initNav(){
   q("#year")&&(q("#year").textContent=new Date().getFullYear());
 }
 function motion(){
-  const reveal=()=>{qa(".reveal:not(.has-revealed)").forEach(el=>{if(el.getBoundingClientRect().top<innerHeight+70){el.classList.add("has-revealed");el.style.opacity="1";el.style.transform="none";}})};
-  const reduce=matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if(!reduce&&window.gsap){
-    document.documentElement.classList.add("gsap-ready");
-    if(window.ScrollTrigger)gsap.registerPlugin(ScrollTrigger);
-    if(!window.__eloraHeroAnimated){window.__eloraHeroAnimated=true;gsap.from(".hero .eyebrow,.hero .display,.hero .lead,.hero .hero-note",{y:24,duration:.75,stagger:.11,ease:"power3.out",delay:.1});}
-    gsap.from(".hero-media img",{scale:1.12,opacity:.8,duration:1.8,ease:"power3.out"});
-    if(window.ScrollTrigger){qa(".reveal").forEach(el=>gsap.fromTo(el,{opacity:0,y:35},{opacity:1,y:0,duration:.75,ease:"power2.out",scrollTrigger:{trigger:el,start:"top 93%",once:true}}));
-      qa(".parallax-image").forEach(img=>gsap.to(img,{yPercent:-7,ease:"none",scrollTrigger:{trigger:img.parentElement,start:"top bottom",end:"bottom top",scrub:true}}));}
-    else {qa(".reveal").forEach(el=>{el.style.opacity=1;el.style.transform="none"});}
-  }else{qa(".reveal").forEach(el=>{el.style.opacity=1;el.style.transform="none"});}
-  window.addEventListener("scroll",reveal,{passive:true});reveal();
+  const reduce=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const gs=window.gsap;
+  if(!gs||reduce){
+    qa(".reveal").forEach(el=>{el.style.opacity="1";el.style.transform="none";});
+    return;
+  }
+  if(window.ScrollTrigger)gs.registerPlugin(ScrollTrigger);
+  if(!window.__eloraHeroAnimated){
+    window.__eloraHeroAnimated=true;
+    const hero=qa(".hero .eyebrow,.hero .display,.hero .lead,.hero .hero-note");
+    if(hero.length)gs.from(hero,{y:22,duration:.8,stagger:.12,ease:"power3.out",clearProps:"transform"});
+    const cover=q(".hero-media img");
+    if(cover)gs.from(cover,{scale:1.08,duration:1.7,ease:"power2.out",clearProps:"transform"});
+  }
+  qa(".reveal:not([data-motion])").forEach(el=>{
+    el.dataset.motion="1";
+    const play=()=>gs.from(el,{y:24,duration:.7,ease:"power2.out",clearProps:"transform"});
+    if(window.ScrollTrigger && el.getBoundingClientRect().top>innerHeight){
+      ScrollTrigger.create({trigger:el,start:"top 94%",once:true,onEnter:play});
+    }else{play();}
+  });
+  qa(".parallax-image:not([data-motion])").forEach(el=>{
+    el.dataset.motion="1";
+    if(window.ScrollTrigger){
+      gs.to(el,{yPercent:-5,ease:"none",scrollTrigger:{trigger:el.parentElement,start:"top bottom",end:"bottom top",scrub:true}});
+    }
+  });
 }
 function modal(title,html,onReady){
   const overlay=q("#overlay");if(!overlay)return;
@@ -180,8 +195,17 @@ async function appointments(){
    q("#bookingCount").textContent=active.length;
    dest.innerHTML=rows.length?rows.map(a=>{
     const canChange=["confirmed","rescheduled"].includes(a.status);
-    return '<article class="appointment-card"><div class="date-block"><b>'+escapeHTML(a.date.slice(8,10))+'</b><span>'+escapeHTML(fmtDate(a.date).split(" ")[1])+'</span></div><div><h3>'+escapeHTML(a.service?.name||"Appointment")+'</h3><p>'+escapeHTML(a.staff?.name||"Salon professional")+' · '+String(a.startTime).slice(0,5)+' · '+money(a.amount)+'</p><span class="status '+escapeHTML(a.status)+'">'+escapeHTML(a.status.replaceAll("_"," "))+'</span></div><div class="appointment-actions">'+(canChange?'<button class="btn small outline" data-reschedule="'+a.id+'">RESCHEDULE</button>':'')+(['confirmed','rescheduled','pending_payment'].includes(a.status)?'<button class="btn small ghost" data-cancel="'+a.id+'">CANCEL</button>':'')+(a.status==="completed"?'<button class="btn small outline" data-invoice="'+a.id+'">INVOICE ↗</button><button class="btn small" data-review="'+a.id+'">REVIEW ↗</button>':'')+'</div></article>'
+    return '<article class="appointment-card"><div class="date-block"><b>'+escapeHTML(a.date.slice(8,10))+'</b><span>'+escapeHTML(fmtDate(a.date).split(" ")[1])+'</span></div><div><h3>'+escapeHTML(a.service?.name||"Appointment")+'</h3><p>'+escapeHTML(a.staff?.name||"Salon professional")+' · '+String(a.startTime).slice(0,5)+' · '+money(a.amount)+'</p><span class="status '+escapeHTML(a.status)+'">'+escapeHTML(a.status.replaceAll("_"," "))+'</span></div><div class="appointment-actions">'+(canChange?'<button class="btn small outline" data-reschedule="'+a.id+'">RESCHEDULE</button>':'')+(a.status==="pending_payment" ? '<button class="btn small outline" data-verify="'+a.id+'">CHECK PAYMENT</button>' : '')+(['confirmed','rescheduled','pending_payment'].includes(a.status)?'<button class="btn small ghost" data-cancel="'+a.id+'">CANCEL</button>':'')+(a.status==="completed"?'<button class="btn small outline" data-invoice="'+a.id+'">INVOICE ↗</button><button class="btn small" data-review="'+a.id+'">REVIEW ↗</button>':'')+'</div></article>'
    }).join(""):empty("Your story starts here","You haven't made any appointments yet."); 
+   qa("[data-verify]",dest).forEach(btn=>btn.onclick=async()=>{
+     btn.disabled=true;const previous=btn.textContent;btn.textContent="CHECKING…";
+     try{
+       const result=await api("/payment/appointment/"+btn.dataset.verify);
+       const verified=await api("/payment/status/"+encodeURIComponent(result.orderId));
+       toast(verified.appointmentStatus==="confirmed"?"Payment verified. Your appointment is confirmed.":verified.needsSupport?"Payment needs salon assistance. Please contact the salon.":"Payment status: "+verified.status,verified.needsSupport?"error":"success");
+       await load();
+     }catch(err){toast(err.message,"error");btn.disabled=false;btn.textContent=previous;}
+   });
    qa("[data-cancel]",dest).forEach(btn=>btn.onclick=async()=>{if(!confirm("Cancel this appointment? The salon applies a 2-hour cancellation policy."))return;try{await api("/appointments/"+btn.dataset.cancel+"/cancel",{method:"PUT"});toast("Appointment cancelled");load()}catch(e){toast(e.message,"error")}});
    qa("[data-invoice]",dest).forEach(btn=>btn.onclick=async()=>{try{const res=await fetch("/invoices/"+btn.dataset.invoice,{headers:authHeader()});if(!res.ok)throw Error((await res.json()).message);const blob=await res.blob();const uri=URL.createObjectURL(blob);const link=document.createElement("a");link.href=uri;link.download="ELORA-invoice-"+btn.dataset.invoice+".pdf";link.click();setTimeout(()=>URL.revokeObjectURL(uri),3000)}catch(e){toast(e.message,"error")}});
    qa("[data-review]",dest).forEach(btn=>btn.onclick=()=>modal("Share your experience",'<form id="reviewForm"><div class="field"><label>Rating</label><select name="rating" required><option value="5">★★★★★ — Excellent</option><option value="4">★★★★ — Great</option><option value="3">★★★ — Good</option><option value="2">★★ — Fair</option><option value="1">★ — Poor</option></select></div><div class="field"><label>Your feedback</label><textarea name="comment" required placeholder="Tell us about your visit…"></textarea></div><button class="btn" type="submit">POST REVIEW ↗</button></form>',overlay=>q("#reviewForm",overlay).onsubmit=async e=>{e.preventDefault();try{const fd=Object.fromEntries(new FormData(e.target));await api("/reviews",{method:"POST",body:JSON.stringify({appointmentId:Number(btn.dataset.review),rating:Number(fd.rating),comment:fd.comment})});closeModal();toast("Thank you for your review!")}catch(err){toast(err.message,"error")}}));

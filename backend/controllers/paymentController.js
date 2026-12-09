@@ -65,3 +65,12 @@ exports.status=async(req,res)=>{
     res.json({status:"paid",appointmentId:a.id,appointmentStatus:current.status,needsSupport:!["confirmed","rescheduled","completed"].includes(current.status)});
   }catch(e){error(res,e);}
 };
+
+exports.byAppointment=async(req,res)=>{try{
+  const a=await Appointment.findByPk(req.params.id);
+  if(!a)return res.status(404).json({message:"Appointment not found"});
+  if(req.user.role!=="admin"&&a.userId!==req.user.id)return res.status(403).json({message:"Access denied"});
+  const p=await Payment.findOne({where:{appointmentId:a.id}});
+  if(!p)return res.status(404).json({message:"No payment order exists for this appointment"});
+  res.json({orderId:p.orderId,status:p.status,appointmentStatus:a.status});
+}catch(e){error(res,e);}};

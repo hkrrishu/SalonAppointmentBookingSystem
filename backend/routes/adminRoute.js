@@ -4,6 +4,7 @@ const auth=require("../middleware/auth");
 const admin=require("../middleware/isAdmin");
 router.use(auth,admin);
 router.get("/customers",ctrl.customers);
+router.put("/staff/:id/activate-login",ctrl.activateStaff);
 router.put("/customers/:id",ctrl.editCustomer);
 router.delete("/customers/:id",ctrl.removeCustomer);
 router.put("/appointments/:id",ctrl.updateAppointment);

@@ -42,7 +42,7 @@ Seed is designed to be rerunnable without duplicating sample services or staff. 
 | `CASHFREE_CLIENT_ID`, `CASHFREE_CLIENT_SECRET` | Cashfree payment gateway |
 | `CASHFREE_ENV` | `SANDBOX` or `PRODUCTION` |
 | `BREVO_API_KEY` | Brevo transactional email API |
-| `SENDER_EMAIL` | Verified sender address in Brevo |
+| `BREVO_SENDER_EMAIL` | Verified sender address in Brevo |
 | `APP_URL` | Exact public origin, e.g. `https://salon.example.com` |
 
 **Secure test admin account:** register as a customer through `/signup.html`, then promote **only that trusted account** using the following SQL in your local database:
@@ -53,7 +53,7 @@ UPDATE users SET role = 'admin' WHERE email = 'your-admin-email@example.com';
 
 Then log in again. Customer signup **never** accepts a role supplied by the browser.
 
-To allow a staff member to answer assigned reviews, create a normal user account with the **same email as the staff profile**, then change that user's role to `staff` using an admin-controlled SQL migration. Do not expose role changes in public signup.
+To allow a staff member to answer assigned reviews, ask them to register with the **same email as their staff profile**. Then, as admin, choose **Staff Login** on their row in the dashboard. This uses an admin-only API and never exposes role selection during public signup.
 
 ## Booking flow
 
@@ -115,7 +115,7 @@ After starting the server, open a **second terminal** in `backend`:
 npm run smoke
 ```
 
-The smoke test checks public endpoint responses. It does **not** process real/sandbox payments, send mail, simulate concurrency, validate CSS in a browser or deploy to AWS.
+The smoke test checks public endpoint responses and selected unauthorized-access restrictions. It does **not** process real/sandbox payments, send mail, simulate concurrency, validate CSS in a browser or deploy to AWS.
 
 For authenticated manual testing:
 
@@ -124,7 +124,7 @@ For authenticated manual testing:
 3. Visit `/admin.html`, confirm services, staff, weekly hours and assignments.
 4. Visit `/booking.html`, select a non-Monday future date; confirm slots appear.
 5. For checkout, add **Cashfree sandbox** credentials to `.env`. Confirm using the provider's sandbox payment flow.
-6. For notifications, configure Brevo API key and a verified sender.
+6. For notifications, configure Brevo API key and a verified sender (`BREVO_SENDER_EMAIL` in `.env`).
 7. Mark a paid appointment completed **after** its appointment end time; check the invoice download and review.
 
 ## AWS deployment
@@ -151,3 +151,12 @@ See [docs/AWS_DEPLOYMENT.md](docs/AWS_DEPLOYMENT.md) for EC2, MySQL, Nginx, HTTP
 - Functional reference: [Salon-Appointment-Booking-System](https://github.com/khushbookachhi09/Salon-Appointment-Booking-System)
 
 This project uses its own implementation and has not been copied verbatim from those references.
+
+## Final demo fixes
+
+- Weekly availability fields accept 24-hour `HH:mm` or `HH:mm:ss` times.
+- If a checkout is interrupted, use **My Bookings → Check Payment** on the pending reservation to re-query Cashfree.
+- Admins can reschedule confirmed appointments from the dashboard and enable login for existing registered staff accounts.
+- Email sender configuration uses `BREVO_SENDER_EMAIL` (with `SENDER_EMAIL` supported for compatibility).
+- The current application does not process automatic Cashfree refunds. Paid cancellations require manual support.
+- Never publish credentials or paste them into issues, commits or chats. Rotate exposed keys immediately.

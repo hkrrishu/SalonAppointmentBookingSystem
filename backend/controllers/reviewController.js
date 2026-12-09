@@ -7,6 +7,7 @@ exports.create=async(req,res)=>{try{
   const a=await Appointment.findByPk(appointmentId);
   if(!a||a.userId!==req.user.id)return res.status(404).json({message:"Appointment not found"});
   if(a.status!=="completed")return res.status(400).json({message:"Only completed appointments can be reviewed"});
+  if(await Review.findOne({where:{appointmentId:a.id}}))return res.status(409).json({message:"This appointment already has a review"});
   const review=await Review.create({appointmentId:a.id,userId:req.user.id,staffId:a.staffId,serviceId:a.serviceId,rating,comment:comment.trim()});
   res.status(201).json(review);
 }catch(e){fail(res,e);}};

@@ -10,3 +10,17 @@
 /* Hero visibility safeguard: readable content must never depend on an animation loading. */
 .hero .eyebrow,.hero .display,.hero .lead,.hero .hero-note{opacity:1!important;visibility:visible!important}
 @media(min-width:741px){.hero{min-height:680px}.hero-media{min-height:680px}.hero-copy{padding-top:62px;padding-bottom:62px}.hero-note{margin-top:34px}}
+
+
+/* Booking form refinements */
+.steps{display:flex;flex-wrap:wrap;align-items:center;gap:13px}
+.steps>span{display:inline-flex;align-items:center;gap:8px;line-height:1}
+.steps .step-dot{width:24px;height:24px;min-width:24px;min-height:24px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;padding:0;margin:0;text-indent:0;line-height:1;font-family:var(--sans);font-size:11px;font-weight:700;letter-spacing:0;vertical-align:middle;transform:none}
+.slot-grid > p,.slot-grid > .loader{grid-column:1 / -1;max-width:none;line-height:1.7}
+.booking-layout .panel{min-width:0}
+.booking-aside .summary-line b{max-width:64%;overflow-wrap:anywhere}
+.dashboard-content .table-wrap{max-width:100%}
+.appointment-actions .btn{margin:2px}
+@media(max-width:740px){.steps{gap:10px}.steps .step-dot{width:22px;height:22px;min-width:22px;min-height:22px}}
+/* Always keep editorial content readable if animation libraries are unavailable. */
+.reveal{opacity:1;transform:none}

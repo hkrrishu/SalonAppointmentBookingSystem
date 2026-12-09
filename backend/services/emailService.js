@@ -1,9 +1,9 @@
 let client;
 async function sendEmail(to,subject,textContent){
-  if(!process.env.BREVO_API_KEY||!process.env.SENDER_EMAIL){console.warn("Email skipped: BREVO_API_KEY or SENDER_EMAIL missing");return false;}
+  if(!process.env.BREVO_API_KEY||!(process.env.BREVO_SENDER_EMAIL||process.env.SENDER_EMAIL)){console.warn("Email skipped: BREVO_API_KEY or SENDER_EMAIL missing");return false;}
   if(!client){const {BrevoClient}=require("@getbrevo/brevo");client=new BrevoClient({apiKey:process.env.BREVO_API_KEY});}
   await client.transactionalEmails.sendTransacEmail({
-    sender:{name:"ELORA Salon",email:process.env.SENDER_EMAIL},
+    sender:{name:"ELORA Salon",email:(process.env.BREVO_SENDER_EMAIL||process.env.SENDER_EMAIL)},
     to:[{email:to}],subject,textContent
   });
   return true;

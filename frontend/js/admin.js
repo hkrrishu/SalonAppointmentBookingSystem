@@ -33,7 +33,7 @@ function render(){
  if(tab==="appointments"){
   html+=appointments.length?table(["ID","Date & time","Customer","Service","Professional","Payment","Status","Action"],appointments.map(a=>tr([
    "#"+a.id,e(a.date)+"<br>"+e(a.startTime.slice(0,5)),e(a.user?.name||"—"),e(a.service?.name||"—"),e(a.staff?.name||"—"),status(a.paymentStatus),status(a.status),
-   (["confirmed","rescheduled"].includes(a.status)?btn("COMPLETE","complete",a.id):"")+(a.paymentStatus==="unpaid"&&["confirmed","rescheduled","pending_payment"].includes(a.status)?btn("CANCEL","cancel",a.id,"ghost"):"")
+   (["confirmed","rescheduled"].includes(a.status)?btn("RESCHEDULE","reschedule",a.id,"outline")+btn("COMPLETE","complete",a.id):"")+(a.paymentStatus==="unpaid"&&["confirmed","rescheduled","pending_payment"].includes(a.status)?btn("CANCEL","cancel",a.id,"ghost"):"")
   ]))):blank("No appointments","Bookings will appear here.");
  }
  if(tab==="services"){
@@ -42,7 +42,7 @@ function render(){
  }
  if(tab==="staff"){
   html+='<div class="dashboard-toolbar"><span class="muted">Staff skills and weekly rosters</span>'+btn("+ ADD PROFESSIONAL","add-staff","0")+'</div>';
-  html+=staff.length?table(["Professional","Specializations","Assigned services","Actions"],staff.map(s=>tr([e(s.name)+"<br><span class='muted'>"+e(s.email)+"</span>",e(s.specializations||"—"),(s.services||[]).map(v=>e(v.name)).join(", ")||"—",btn("EDIT","edit-staff",s.id,"ghost")+btn("ASSIGN","assign",s.id,"ghost")+btn("SCHEDULE","staff-hours",s.id,"ghost")+btn("DELETE","delete-staff",s.id,"ghost")]))):blank("No professionals","Add your first staff member.");
+  html+=staff.length?table(["Professional","Specializations","Assigned services","Actions"],staff.map(s=>tr([e(s.name)+"<br><span class='muted'>"+e(s.email)+"</span>",e(s.specializations||"—"),(s.services||[]).map(v=>e(v.name)).join(", ")||"—",btn("EDIT","edit-staff",s.id,"ghost")+btn("ASSIGN","assign",s.id,"ghost")+btn("SCHEDULE","staff-hours",s.id,"ghost")+btn("STAFF LOGIN","staff-login",s.id,"ghost")+btn("DELETE","delete-staff",s.id,"ghost")]))):blank("No professionals","Add your first staff member.");
  }
  if(tab==="hours"){
   html+='<p class="lead">Set the weekly opening hours for your salon. A service can only be booked when salon, staff and service schedules overlap.</p>';
@@ -72,6 +72,37 @@ function showSchedule(title,existing,callback){
  modal(title,'<form id="scheduleForm"><p class="form-help">Choose the days and time ranges when bookings are allowed.</p>'+scheduleFields(existing)+'<button type="submit" class="btn">SAVE SCHEDULE ↗</button></form>',overlay=>{
   q("#scheduleForm",overlay).onsubmit=async event=>{event.preventDefault();try{await callback(readSchedule(event.target));closeModal();toast("Schedule updated");load()}catch(err){toast(err.message,"error")}}
  });
+}
+function adminReschedule(id){
+ const a=appointments.find(row=>row.id===Number(id));
+ if(!a)return toast("Appointment not found","error");
+ modal("Reschedule appointment #"+a.id,
+   '<form id="adminRescheduleForm"><div class="field"><label>New date</label><input type="date" name="date" required></div><div class="field"><label>Available times</label><div class="slot-grid" id="adminSlots">Choose a date.</div></div><button class="btn" type="submit">SAVE NEW TIME ↗</button></form>',
+   overlay=>{
+    const f=q("#adminRescheduleForm",overlay),date=f.elements.date,holder=q("#adminSlots",overlay);
+    date.min=new Date(Date.now()+330*60000).toISOString().slice(0,10);date.value=a.date;
+    let selected="";
+    const refresh=async()=>{
+      holder.innerHTML='<span class="loader"></span>';selected="";
+      try{
+        const result=await api("/appointments/available-slots?"+new URLSearchParams({serviceId:a.serviceId,staffId:a.staffId,date:date.value}));
+        const options=result.slots;
+        if(date.value===a.date&&!options.some(x=>x.startTime===String(a.startTime).slice(0,5)))options.unshift({startTime:String(a.startTime).slice(0,5)});
+        holder.innerHTML=options.length?options.map(x=>'<button type="button" class="slot" data-slot="'+x.startTime+'">'+x.startTime+'</button>').join(""):'<p class="muted">No available times. Choose another date.</p>';
+        qa("[data-slot]",holder).forEach(button=>button.onclick=()=>{
+          selected=button.dataset.slot;qa(".slot",holder).forEach(b=>b.classList.remove("active"));button.classList.add("active");
+        });
+      }catch(err){holder.innerHTML='<p class="inline-error">'+e(err.message)+'</p>'}
+    };
+    date.onchange=refresh;refresh();
+    f.onsubmit=async event=>{event.preventDefault();
+      if(!selected)return toast("Select an available time","error");
+      try{
+        await api("/appointments/"+id+"/reschedule",{method:"PUT",body:JSON.stringify({date:date.value,startTime:selected})});
+        closeModal();toast("Appointment rescheduled");load();
+      }catch(err){toast(err.message,"error")}
+    };
+   });
 }
 function editService(id){
  const item=services.find(x=>x.id===Number(id));
@@ -111,6 +142,12 @@ async function action(action,id){
   if(action==="add-staff"||action==="edit-staff")return editStaff(id);
   if(action==="edit-customer")return editCustomer(id);
   if(action==="assign")return assign(id);
+  if(action==="reschedule")return adminReschedule(id);
+  if(action==="staff-login"){
+    if(!confirm("Enable staff login? The professional must have registered using the same email as the staff profile."))return;
+    const result=await api("/admin/staff/"+id+"/activate-login",{method:"PUT"});
+    toast(result.message);return;
+  }
   if(action==="reply")return replyReview(id);
   if(action==="service-hours"){const item=services.find(x=>x.id===Number(id));return showSchedule("Availability · "+item.name,item.availability,slots=>api("/services/"+id+"/availability",{method:"PUT",body:JSON.stringify({availability:slots})}))}
   if(action==="staff-hours"){const item=staff.find(x=>x.id===Number(id));return showSchedule("Schedule · "+item.name,item.availability,slots=>api("/staff/"+id+"/availability",{method:"PUT",body:JSON.stringify({availability:slots})}))}
